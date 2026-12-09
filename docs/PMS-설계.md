@@ -403,6 +403,9 @@ GET  /hub/v1/events?since=                    변경 알림(구독 프로젝트 
 - 클로즈드 테스트 4갈래(현장 PM 업무·현장↔대시보드 협업·보안·휴대폰/접근성)로 찾은 결함을 고치고 회귀 테스트를 추가(tests/test_security_beta.py, test_beta_site.py, test_hub.py::test_hub_beta_fixes).
 - 남은 한계(베타에서 확인): 현장 모드는 앱을 연 상태에서만 오프라인 입력 가능(새로 고침 후 오프라인 열기 미지원), PC 시계가 크게 틀리면 리스크·제약 동기화 순서가 바뀔 수 있음, 약속(commit)은 게시한 현장 기준.
 
+### 다음: 웹앱 전환 (설계)
+- 현장 설치판을 사내 서버 한 곳의 웹앱으로 옮기는 설계: [웹앱-전환-설계.md](웹앱-전환-설계.md)
+
 ## 참고 자료
 - Oracle P6 — Check out a project to P6 Pro Local Database: https://docs.oracle.com/cd/F88968_01/client_help/en_US/95541.htm
 - Oracle P6 — Managing remote projects: https://docs.oracle.com/cd/F88968_01/client_help/en_US/managing_remote_projects.htm
