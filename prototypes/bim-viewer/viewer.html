@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>PMS BIM 뷰어 PoC</title>
+<style>body{margin:0;font:14px sans-serif;display:flex;height:100vh}#v{flex:1}#side{width:300px;padding:12px;border-left:1px solid #ccc;background:#fafafa}
+.lg span{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:middle}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","web-ifc":"./node_modules/web-ifc/web-ifc-api.js"}}</script>
+</head><body><div id="v"></div><div id="side"><b>PMS 공정 연동 (Data Date 2026-12-03)</b>
+<div class="lg"><span style="background:#2e7d32"></span>완료 <span style="background:#f9a825"></span>진행 <span style="background:#bdbdbd"></span>미착수</div>
+<p id="info">객체를 누르면 연결된 작업이 표시됩니다.</p><p id="stat"></p></div>
+<script type="module">
+import * as THREE from 'three'; import {OrbitControls} from 'three/addons/controls/OrbitControls.js'; import * as WEBIFC from 'web-ifc';
+// PMS 공정 상태(실제로는 /api/uploads/{uid} 결과에서 가져옴)
+const status={A1100:'done',A1200:'done',A1300:'done',A2100:'done',A2300:'prog',A2200:'todo',A3100:'prog',A3200:'todo',A3300:'todo'};
+const col={done:0x2e7d32,prog:0xf9a825,todo:0xbdbdbd};
+const el=document.getElementById('v'),r=new THREE.WebGLRenderer({antialias:true});r.setSize(el.clientWidth,el.clientHeight);el.appendChild(r.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0xffffff);sc.add(new THREE.AmbientLight(0xffffff,1.2));const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(10,20,15);sc.add(dl);
+const cam=new THREE.PerspectiveCamera(45,el.clientWidth/el.clientHeight,0.1,500);cam.position.set(24,18,22);const oc=new OrbitControls(cam,r.domElement);oc.target.set(6,5,4);
+const api=new WEBIFC.IfcAPI();api.SetWasmPath('./node_modules/web-ifc/',true);await api.Init();
+const buf=new Uint8Array(await (await fetch('sample.ifc')).arrayBuffer());const m=api.OpenModel(buf);
+const links=Object.fromEntries((await (await fetch('links.json')).json()).map(l=>[l.guid,l]));
+const meshes=[];let n=0;
+api.StreamAllMeshes(m,fm=>{const ent=api.GetLine(m,fm.expressID);const guid=ent.GlobalId.value,ln=links[guid];
+ for(let i=0;i<fm.geometries.size();i++){const pg=fm.geometries.get(i),g=api.GetGeometry(m,pg.geometryExpressID);
+  const v=api.GetVertexArray(g.GetVertexData(),g.GetVertexDataSize()),ix=api.GetIndexArray(g.GetIndexData(),g.GetIndexDataSize());
+  const pos=new Float32Array(v.length/2),nor=new Float32Array(v.length/2);for(let k=0;k<v.length/6;k++){pos.set(v.subarray(k*6,k*6+3),k*3);nor.set(v.subarray(k*6+3,k*6+6),k*3);}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setIndex(new THREE.BufferAttribute(ix,1));
+  const st=ln?status[ln.activity]||'todo':'todo';const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:col[st],transparent:st==='todo',opacity:st==='todo'?0.5:1}));
+  const mat=new THREE.Matrix4().fromArray(pg.flatTransformation);mesh.applyMatrix4(mat);mesh.userData={name:ent.Name?.value,ln,st};sc.add(mesh);meshes.push(mesh);g.delete();}
+ n++;});
+document.getElementById('stat').textContent=`IFC 객체 ${n}개 로드 (web-ifc ${api.GetVersion?.()||''})`;
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
+r.domElement.addEventListener('click',e=>{const b=r.domElement.getBoundingClientRect();mp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(mp,cam);
+ const h=ray.intersectObjects(meshes)[0];if(!h)return;const u=h.object.userData;
+ document.getElementById('info').innerHTML=`<b>${u.name}</b><br>작업 ${u.ln.activity} · 위치 ${u.ln.location} · 공종 ${u.ln.trade}<br>상태: ${{done:'완료',prog:'진행',todo:'미착수'}[u.st]}<br><small>GUID ${u.ln.guid}</small>`;});
+(function loop(){requestAnimationFrame(loop);oc.update();r.render(sc,cam);})();window.__ready=true;
+</script></body></html>
