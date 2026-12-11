@@ -40,7 +40,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run E2E
         working-directory: tests/e2e
+        env:
+          E2E_UPDATE_BASELINE: "1"   # TEMP: GitHub 서버에서 기준 이미지 다시 찍기 (다음 커밋에서 되돌림)
         run: node run.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-new-baseline
+          path: tests/e2e/baseline/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
