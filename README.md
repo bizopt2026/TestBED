@@ -1,6 +1,8 @@
 # PMS — 공정관리 시스템 (PMS 현장 · PMS 대시보드)
 
 > 📘 **[사용자 매뉴얼](docs/사용자-매뉴얼.md)** · 🛠 **[배포·운영 가이드](docs/배포-운영-가이드.md)** · 📝 **[변경 기록](CHANGELOG.md)** — 프로그램 안에서는 학습 센터 → '사용자 매뉴얼'(주소 `#/manual`)
+>
+> 🤖 **개발 문서:** 작업 규칙 [AI-AGENTS.md](AI-AGENTS.md) · 요구사항 [PRODUCT-REQUIREMENTS.md](PRODUCT-REQUIREMENTS.md) · 디자인 [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) · 구조 [ARCHITECTURE.md](ARCHITECTURE.md)
 
 Primavera P6 XER·MS Project 공정표를 올리면 **공정표를 다시 계산(CPM)하고 분석**하는 공정관리 시스템입니다.
 같은 프로그램을 두 판으로 씁니다.
