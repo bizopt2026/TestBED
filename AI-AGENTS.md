@@ -58,6 +58,7 @@ AI 코딩 에이전트(Claude Code 등)가 이 저장소에서 일할 때 따르
 - **화면 코드(`static/`):** `index.html` 순서대로 `defer` 로 읽히고 뒤 파일이 앞 파일의 함수를 감싸요. 색·간격은 CSS 변수만 쓰고, `style="…"` 를 새로 넣지 않고 유틸리티 클래스를 써요. 새 화면은 `#/design`(디자인 가이드)의 부품을 써요. 새 스타일은 `theme.css` 에 넣는다고 `static/README.md` 에 적혀 있지만, 9차부터 색 값은 `palette.css` 가 정해요. 값은 `DESIGN-SYSTEM.md` 를 따라요.
 - **오늘 날짜 고정:** 시험·화면 비교에서 날짜를 고정할 때는 `APP_TODAY=YYYY-MM-DD` 를 써요(`app/clock.py`).
 - **판 번호와 기록:** 기능을 내보낼 때 `VERSION` 을 올리고 `CHANGELOG.md` 에 '버전 — 날짜' 형식으로 적어요. 문서만 바꿀 때는 올리지 않아요.
+- **시험용 주소:** 보안 시험에는 실제 외부 도메인 대신 `localhost`·`example.test`·`*.invalid`만 써요(실제 접속 금지).
 
 ## 5. 폴더 구조
 
